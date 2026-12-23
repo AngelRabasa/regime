@@ -1,0 +1,29 @@
+name: Update Regime
+on:
+  schedule:
+    - cron: "17 10 * * 0"     # Sundays: the Alpha Vantage key is shared with 4 Numbers, which uses it from Monday to Saturday
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: update
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v5
+        with: { node-version: "22" }
+      - run: pip install numpy
+      - name: Download, build and verify
+        env: { ALPHAVANTAGE_KEY: "${{ secrets.ALPHAVANTAGE_KEY }}" }
+        run: python tools/update.py
+      - name: Publish
+        run: |
+          git config user.name "regime-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data.js data-raw *.html
+          if git diff --cached --quiet; then echo "Nothing new"; else git commit -m "Data update $(date -u +%F)"; git push; fi
