@@ -64,7 +64,7 @@ f'''<section class="top"><div class="wrap today"><div>
 <a href="macro.html"><div class="plot" id="m1"></div><h3>Read the cycle</h3><p>US, euro area and its 21 countries</p></a>
 <a href="lab.html"><div class="plot" id="m2"></div><h3>Stress a portfolio</h3><p>Crises, shocks and 5,000 futures</p></a>
 <a href="method.html"><div class="plot" id="m3"></div><h3>Check the work</h3><p>Rule, sources and errors found</p></a></div></div></section>
-<section><div class="wrap about"><div><h2>Built by Angel Rabasa</h2><p class="sub">International Business student at ESIC Valencia, on exchange at Fontys in Eindhoven. Looking for a summer 2027 internship in asset management in Spain.</p><div class="act"><a class="btn fill" href="{LI}">Message me on LinkedIn</a><a class="btn" href="{CODE}">See the code</a></div></div>
+<section><div class="wrap about"><div><h2>Built by Angel Rabasa</h2><p class="sub">International Business student at ESIC Valencia, on exchange at Fontys in Eindhoven. Looking for a summer 2027 internship in asset management or private banking in Spain.</p><div class="act"><a class="btn fill" href="{LI}">Message me on LinkedIn</a><a class="btn" href="{CODE}">See the code</a></div></div>
 <ul class="facts"><li><b>{D['checks']}</b><span>checks by a second program before anything goes live</span></li><li><b>{len(D['countries'])}</b><span>euro countries, not one average</span></li><li><b>6</b><span>versions of the rule, to see what depends on it</span></li></ul></div></section>''', 'home.js')
 
 page('macro.html', 'Macro: US and euro area regimes', 'The current macro regime of the US and the euro area, the readings behind it and what each asset returned in every phase.',
