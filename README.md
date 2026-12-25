@@ -20,7 +20,7 @@ The names describe direction, not level. Stagflation here means unemployment and
 
 ## What is different here
 
-- **It tests itself.** Moving a 60/40 portfolio to cash whenever published inflation was rising would have earned less than staying invested, with much smaller falls. The site says so on its first page.
+- **It tests itself.** Moving a 60/40 portfolio to cash whenever published inflation was rising would have earned less than staying invested, with much smaller falls. It is also compared with a fixed mix that keeps the same share invested, and the main finding is shown by period. The site says so on its first page.
 - **Averages come with a margin of error**, from a block bootstrap, and labels can be limited to data that was already out.
 - **The euro area is not one economy.** Its 21 members are placed one by one.
 - **Bank stress scenarios on an ordinary portfolio**, from the Federal Reserve and the EBA.

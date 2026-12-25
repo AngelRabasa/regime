@@ -150,9 +150,19 @@
   };
 
   /* the same measures for two choices. rows: [{name, a, b, fmt, html}]; a is gold, b is grey */
-  U.duel = function (el, rows) { el.className = 'duel'; el.innerHTML = rows.map(function (r) { var m = Math.max(Math.abs(r.a), Math.abs(r.b)) || 1, bar = function (v, c) { return '<div><i style="width:' + Math.max(1, Math.abs(v) / m * 100) + '%;background:' + c + '"></i><b>' + r.fmt(v) + '</b></div>'; }; return '<div><span>' + r.name + '</span>' + bar(r.a, 'var(--acc)') + bar(r.b, 'var(--ref)') + '</div>'; }).join(''); [].forEach.call(el.children, function (n, i) { if (rows[i].html) U.hover(n, rows[i].html); }); };
+  U.duel = function (el, rows) { el.className = 'duel'; el.innerHTML = rows.map(function (r) { var m = Math.max(Math.abs(r.a), Math.abs(r.b), Math.abs(r.c || 0)) || 1, bar = function (v, c) { return '<div><i style="width:' + Math.max(1, Math.abs(v) / m * 100) + '%;background:' + c + '"></i><b>' + r.fmt(v) + '</b></div>'; }; return '<div><span>' + r.name + '</span>' + bar(r.a, 'var(--acc)') + bar(r.b, 'var(--ref)') + (r.c == null ? '' : bar(r.c, 'var(--mix)')) + '</div>'; }).join(''); [].forEach.call(el.children, function (n, i) { if (rows[i].html) U.hover(n, rows[i].html); }); };
   /* plain words for the result of following the signal */
   U.verdict = function (a, b, da, db) { var more = a > b + .0005, less = a < b - .0005; return (more ? 'More money' : less ? 'Less money' : 'About the same money') + (Math.abs(da) < Math.abs(db) - .01 ? (less ? ', but smaller falls.' : ' and smaller falls.') : Math.abs(da) > Math.abs(db) + .01 ? ' and bigger falls.' : ', with similar falls.'); };
+
+  /* what the timing added over the same share invested all the time */
+  U.timing = function (sig, mix, share) { var d = (sig - mix) * 100; return 'Keeping ' + U.p0(share) + ' invested all the time earned ' + U.p0(mix, 1) + ' a year, so the timing ' + (Math.abs(d) < .05 ? 'added nothing' : (d > 0 ? 'added about ' : 'cost about ') + Math.abs(d).toFixed(1) + ' points') + '.'; };
+
+  /* say so when the weekly update has stopped or a source has fallen behind */
+  (function () {
+    if (!window.RD || !document.getElementById('main')) return; var now = Date.now(), age = function (d) { return (now - Date.parse(d)) / 864e5; }, end = function (m) { return new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7), 0)).toISOString(); }, w = [], last = RD.months[RD.months.length - 1], mac = [RD.US.mu, RD.US.mp, RD.EA.mu, RD.EA.mp].sort()[0];
+    if (age(RD.built) > 16) w.push('the last update ran on ' + RD.built); if (age(end(last)) > 40) w.push('prices stop in ' + U.mon(last)); if (age(end(mac)) > 100) w.push('some macro data stops in ' + U.mon(mac));
+    if (w.length) document.getElementById('main').insertAdjacentHTML('afterbegin', '<p class="wrap alert" role="status"><b>These figures may be out of date:</b> ' + w.join(', ') + '.</p>');
+  })();
 
   /* one whole split in parts. parts: [{name,v,color,html}] */
   U.stack = function (el, rows) { el.innerHTML = rows.map(function (r) { var t = r.parts.reduce(function (s, p) { return s + Math.max(0, p.v); }, 0) || 1; return '<div class="sg">' + (r.name ? '<span>' + r.name + '</span>' : '') + '<div>' + r.parts.filter(function (p) { return p.v / t > .004; }).map(function (p) { return '<i style="flex:' + (p.v / t).toFixed(4) + ' 1 0;background:' + p.color + ';color:' + p.color.replace('--', '--on-') + '" data-t="' + (p.html || '').replace(/"/g, '&quot;') + '">' + (p.v / t > .085 ? (p.label != null ? p.label : U.p0(p.v / t)) : '') + '</i>'; }).join('') + '</div></div>'; }).join(''); [].forEach.call(el.querySelectorAll('i'), function (n) { if (n.dataset.t) U.hover(n, n.dataset.t); }); };

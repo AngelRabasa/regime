@@ -89,6 +89,10 @@
     for (var i = 0; i < r.length; i++) { var a = lab[i] === 0 || lab[i] === 3, x = a ? r[i] : cash[i]; if (was !== null && a !== was) { sw++; x = (1 + x) * (1 - cost) - 1; } was = a; if (a) inn++; out.push(x); }
     return { r: out, switches: sw, invested: inn / r.length };
   }
+  /* The fair yardstick: the same average share invested all the time, the rest in cash, rebalanced monthly, no timing. */
+  function fixedMix(r, cash, share) { return r.map(function (x, i) { return share * x + (1 - share) * cash[i]; }); }
+  /* splitTest on the months from a to b only */
+  function eraTest(r, yes, ms, a, b, reps) { var f = function (_, i) { return ms[i] >= a && ms[i] <= b; }; return splitTest(r.filter(f), yes.filter(f), reps); }
   /* Same calendar of switches, moved to every other starting month: how often does a shifted copy earn at least as much? */
   function luck(r, cash, lab, cost) {
     var n = lab.length, base = grow(signal(r, cash, lab, cost).r), k = 0, c = 0;
@@ -162,6 +166,6 @@
     { id: 'perm', name: 'Permanent', d: 'A quarter each in stocks, bonds, gold and cash.', w: { us: 15, ez: 10, ust: 15, eug: 10, gold: 25, cash: 25 } },
     { id: 'def', name: 'Defensive', d: 'Mostly bonds and cash, with one fifth in stocks.', w: { us: 12, ez: 8, ust: 20, tip: 10, eug: 20, corp: 10, gold: 5, cash: 15 } }];
 
-  root.RE = { D: D, K: K, A: A, M: M, N: N, REG: REG, IX: IX, R: R, norm: norm, run: run, series: series, stats: stats, analyse: analyse, riskShare: riskShare, labels: labels, longLabels: longLabels, byRegime: byRegime, regimeTest: regimeTest, splitTest: splitTest, signal: signal, luck: luck, annWithout: annWithout, transitions: transitions, spells: spells,
+  root.RE = { D: D, K: K, A: A, M: M, N: N, REG: REG, IX: IX, R: R, norm: norm, run: run, series: series, stats: stats, analyse: analyse, riskShare: riskShare, labels: labels, longLabels: longLabels, byRegime: byRegime, regimeTest: regimeTest, splitTest: splitTest, signal: signal, fixedMix: fixedMix, eraTest: eraTest, luck: luck, annWithout: annWithout, transitions: transitions, spells: spells,
     CRISES: CRISES, OLD: OLD, windowRet: windowRet, SENS: SENS, shock: shock, SHOCKS: SHOCKS, simulate: simulate, longMix: longMix, longSeries: longSeries, PRESETS: PRESETS, corr: corr, ann: ann, sd: sd, mean: mean, grow: grow, quant: quant, drawdown: drawdown, monthsBetween: monthsBetween };
 })(typeof window !== 'undefined' ? window : globalThis);

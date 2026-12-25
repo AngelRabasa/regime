@@ -191,7 +191,7 @@ for key, R in (('us', US), ('ea', EA)):
     line = [TODAY.isoformat(), R['name'], REG[R['now']['r']], R['mu'], R['mp'], str(sum(q[key] == R['now']['r'] for q in robust))]
     last = next((r for r in reversed(log) if r[1] == R['name']), None)
     if last is None or last[2:5] != line[2:5]: log.append(line)
-out = dict(built=TODAY.isoformat(), months=months, assets=assets, reg=REG, US=US, EA=EA, countries=countries, spreads=spreads, vix=[vm, vix[vm]], long=longh, fixes=[f for i, f in enumerate(fixes) if f not in fixes[:i]], robust=robust, worldMix=[mix_then, mix_now, first_acwi], checks=30, log=log, firstDbxn=first_dbxn,
+out = dict(built=TODAY.isoformat(), months=months, assets=assets, reg=REG, US=US, EA=EA, countries=countries, spreads=spreads, vix=[vm, vix[vm]], long=longh, fixes=[f for i, f in enumerate(fixes) if f not in fixes[:i]], robust=robust, worldMix=[mix_then, mix_now, first_acwi], checks=32, log=log, firstDbxn=first_dbxn,
            infl=dict(usd=[round(us_cpi[m] / us_cpi[add(m, -1)] - 1, 6) for m in months], eur=[round(hx[m] / hx[add(m, -1)] - 1, 6) for m in months]),
            eurusd=[round(eurusd[m], 4) for m in months], d10=dict(us=[round(long_us[m] - long_us[add(m, -1)], 4) if add(m, -1) in long_us else None for m in span(months[0], add(end, 0))],
                                                                  de=[round(long_de[m] - long_de[add(m, -1)], 4) for m in months]))

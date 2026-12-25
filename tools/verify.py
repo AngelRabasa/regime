@@ -20,8 +20,8 @@ o.reg=[['US','usd'],['EA','eur']].map(([g,c])=>['hist','real'].map(l=>E.K.map(k=
 o.long=E.PRESETS.map(p=>{const r=E.longSeries(p.w,{reb:'y'});return [E.ann(r),E.drawdown(r,D.long.months).max].concat(E.OLD.map(k=>E.windowRet(r,k.from,k.to,D.long.months)))});
 const L=E.longSeries(E.PRESETS[0].w,{reb:'m'}),t=E.splitTest(L,E.longLabels('hist').map(g=>g===0||g===3));o.split=[t.yes,t.no,t.diff,t.lo,t.hi];
 const r=E.series(E.PRESETS[0].w,{ccy:'eur',reb:'y',fee:.002}),q=E.simulate(r,{years:15,amount:10000,monthly:0,paths:20000});o.sim=[q.median,q.p5,q.p95,q.dd20,q.ddMed];o.simr=r;o.sens=E.SENS;
-o.mix=D.worldMix;o.checks=D.checks;const sg=(x,k,l,ms)=>{const g=E.signal(x,k,l,.001);return [E.ann(g.r),E.drawdown(g.r,ms).max,g.switches,g.invested,E.annWithout(g.r,ms,'2007-10','2009-02'),E.annWithout(x,ms,'2007-10','2009-02')]};const eu=E.series(E.PRESETS[0].w,{ccy:'eur',reb:'m'});
-o.sig=[sg(L,D.long.c,E.longLabels('real'),D.long.months),sg(eu,E.R('cash','eur'),E.labels('EA','real'),E.M)];o.luck=E.luck(L,D.long.c,E.longLabels('real'),.001);o.shw=['usd','eur'].map(c=>E.shock(E.SHOCKS[0].s,{w:100},c).total);
+o.mix=D.worldMix;o.checks=D.checks;const sg=(x,k,l,ms)=>{const g=E.signal(x,k,l,.001);return [E.ann(g.r),E.drawdown(g.r,ms).max,g.switches,g.invested,E.annWithout(g.r,ms,'2007-10','2009-02'),E.annWithout(x,ms,'2007-10','2009-02')]},mixd=(x,k,l,ms)=>{const m=E.fixedMix(x,k,E.signal(x,k,l,.001).invested);return [E.ann(m),E.drawdown(m,ms).max]};const eu=E.series(E.PRESETS[0].w,{ccy:'eur',reb:'m'});
+o.sig=[sg(L,D.long.c,E.longLabels('real'),D.long.months),sg(eu,E.R('cash','eur'),E.labels('EA','real'),E.M)];o.fix=[mixd(L,D.long.c,E.longLabels('real'),D.long.months),mixd(eu,E.R('cash','eur'),E.labels('EA','real'),E.M)];o.eras=['hist','real'].flatMap(l=>[['1972-01','1999-12'],['2000-01','9999-12']].map(([a,b])=>{const t=E.eraTest(L,E.longLabels(l).map(g=>g===0||g===3),D.long.months,a,b,1);return [t.yes,t.no,t.diff,t.nYes,t.nNo]}));o.luck=E.luck(L,D.long.c,E.longLabels('real'),.001);o.shw=['usd','eur'].map(c=>E.shock(E.SHOCKS[0].s,{w:100},c).total);
 o.shock=['usd','eur'].map(c=>E.shock(E.SHOCKS[1].s,E.PRESETS[0].w,c).total);
 console.log(JSON.stringify(o));'''
 T = json.loads(subprocess.run(['node', '-e', JS, os.path.abspath(os.path.join(H, '..'))], capture_output=True, text=True, check=True).stdout)
@@ -114,6 +114,10 @@ def follow(x, cash, lab):                               # hold after published i
 lr = np.array(T['lab']['US']['real'][:len(lm)]); g, k, inv = follow(r, X[3], lr); check('following the signal, US since 1972', [ann(g), mdd(g), k, inv, rest(g, lm), rest(r, lm)], T['sig'][0])
 check('shifted calendars that earn as much', np.mean([follow(r, X[3], np.roll(lr, -q))[0].__add__(1).prod() >= (1 + g).prod() for q in range(13, len(lm) - 13)]), T['luck'], 1e-9)
 le = np.array(T['lab']['EA']['real'])[months[0] - idx(T['lab']['EA']['first']):][:len(months)]; xe = path(R['eur'], T['w'][0], 1); g, k, inv = follow(xe, R['eur'][K.index('cash')], le); check('following the signal, euro since 2006', [ann(g), mdd(g), k, inv, rest(g, months), rest(xe, months)], T['sig'][1])
+def fixed(x, cash, lab): s = np.isin(lab, (0, 3)).mean(); z = s * x + (1 - s) * cash; return [ann(z), mdd(z)]
+check('same share invested without timing', [fixed(r, X[3], lr), fixed(xe, R['eur'][K.index('cash')], le)], T['fix'])
+def era(lab, s): q = np.isin(lab, (0, 3)); a, b = r[q & s], r[~q & s]; return [ann(a), ann(b), (a.mean() - b.mean()) * 12, len(a), len(b)]
+check('main finding by period', [era(np.array(T['lab']['US'][l][:len(lm)]), s) for l in ('hist', 'real') for s in (lm < idx('2000-01'), lm >= idx('2000-01'))], T['eras'])
 rng = np.random.default_rng(1); n = len(r); B = []
 for _ in range(4000):
     jump = rng.random(n) < 1 / 6; jump[0] = True; start = rng.integers(0, n, n); at = np.maximum.accumulate(np.where(jump, np.arange(n), 0)); ix = (start[at] + np.arange(n) - at) % n; rr, yy = r[ix], y[ix]; B.append((rr[yy].mean() - rr[~yy].mean()) * 12)
